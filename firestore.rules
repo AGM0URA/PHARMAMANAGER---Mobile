@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function owns() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+    function ownsCreate() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /medicamentos/{id} {
+      allow read: if owns();
+      allow create: if ownsCreate();
+      allow update, delete: if owns();
+    }
+    match /categorias/{id} {
+      allow read: if owns();
+      allow create: if ownsCreate();
+      allow update, delete: if owns();
+    }
+    match /movimentacoes/{id} {
+      allow read: if owns();
+      allow create: if ownsCreate();
+      allow update, delete: if owns();
+    }
+  }
+}
